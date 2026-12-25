@@ -1,0 +1,103 @@
+.\" -*- coding: UTF-8 -*-
+.TH SIXOK 1 2026-12-25 "sixok 0.9.0" "User Commands"
+.SH NAME
+sixok \- list and send Thunderbird mail from the terminal
+.SH SYNOPSIS
+\fBsixok mail\fR [\fB\-u\fR] [\fB\-n\fR \fICOUNT\fR] [\fB\-A\fR [\fIACCOUNT\fR]]
+.br
+\fBsixok mail send\fR [\fB\-e\fR] [\fB\-s\fR \fISUBJECT\fR] [\fB\-a\fR \fIFILE\fR]... [\fB\-A\fR [\fIACCOUNT\fR]] [\fIADDRESS\fR]...
+.br
+\fBsixok account\fR [\fIACCOUNT\fR]
+.br
+\fBsixok account password\fR [\fIACCOUNT\fR]
+.br
+\fBsixok\fR [\fB\-h\fR | \fB\-V\fR]
+.SH DESCRIPTION
+Accounts, signatures, servers and keys are taken from Thunderbird. The password
+is asked for in the terminal on first use and verified on the server, and again
+if the server rejects it later.
+.SH COMMANDS
+.TP
+.B sixok
+Show the help.
+.TP
+.B sixok mail
+List the newest messages in the inbox with date, sender and subject. Messages
+are not marked as read. Lines are cut to the window width in a terminal;
+otherwise fields are complete and separated by tabs.
+.TP
+.B sixok mail send
+Write a message, sign it with OpenPGP and send it. In a terminal, missing
+details are asked for, the text is written in an editor and sending has to be
+confirmed. If the text comes from standard input, subject and address are
+required and the message is sent immediately.
+.TP
+.BR "sixok account" " [\fIACCOUNT\fR]"
+Switch the active account.
+.I ACCOUNT
+is a number from the list or a mail address; without it, the list is shown.
+.TP
+.BR "sixok account password" " [\fIACCOUNT\fR]"
+Set a new password for the account.
+.SH OPTIONS
+.TP
+.BR \-u ", " \-\-unread
+Unread messages only.
+.TP
+.BR \-n ", " \-\-limit " \fICOUNT\fR"
+1 to 100, default 10.
+.TP
+.BR \-s ", " \-\-subject " \fISUBJECT\fR"
+Subject.
+.TP
+.BR \-a ", " \-\-attach " \fIFILE\fR"
+Attach a file; may be repeated.
+.TP
+.BR \-e ", " \-\-encrypt
+Encrypt for the recipients and your own key. GnuPG has to trust the keys of the
+recipients. If one is missing, nothing is sent. The subject stays readable.
+.TP
+.BR \-A ", " \-\-account " \fIACCOUNT\fR"
+Use this account for a single call. Prompts for a choice if omitted.
+.TP
+.BR \-h ", " \-\-help
+Show the help.
+.TP
+.BR \-V ", " \-\-version
+Show the version.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Error.
+.TP
+.B 3
+The server rejected the login.
+.SH ENVIRONMENT
+.TP
+.BR VISUAL ", " EDITOR
+Editor for the message text, Vim by default. Without Vim, the text is read line
+by line until Ctrl+D.
+.SH FILES
+.TP
+.I ~/.config/sixok/ACCOUNT.gpg
+Mail password, encrypted with your own OpenPGP key.
+.TP
+.I ~/.config/sixok/account
+Address of the active account.
+.SH LIMITS
+Inbox over IMAP only, no OAuth2, at most 16 MiB per message, one password for
+IMAP and SMTP.
+.SH EXAMPLES
+.nf
+sixok mail \-u \-n 50
+sixok mail send
+sixok mail send \-s Report \-a report.pdf user@example.org < mail.txt
+sixok account 2
+.fi
+.SH SEE ALSO
+.BR gpg (1),
+.BR curl (1),
+.BR vim (1)
